@@ -1,0 +1,16 @@
+# Arquivos de compilação
+build/
+dist/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.exe
+
+# Temporários do Python
+__pycache__/
+*.py[cod]
+
+# Gerado pelo Riscplay Studio a partir dos assets
+generated_assets.h
