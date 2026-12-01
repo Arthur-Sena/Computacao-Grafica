@@ -14,6 +14,7 @@
 #define GAME_Y ((RISCPLAY_SCREEN_H - GAME_H) / 2)
 #define SPRITE_ID 2u
 #define INVALID_ADDRESS 0xFFFFFFFFu
+#define SFX_VOLUME 15u
 
 typedef struct {
     uint32_t palette;
@@ -72,6 +73,31 @@ static unsigned backbuffer;
 static uint32_t cached_palette = INVALID_ADDRESS;
 static uint32_t cached_pixels = INVALID_ADDRESS;
 
+#define MUSIC_NOTE(melody, bass) { { (melody), 0, (bass) }, 0, 2 }
+static const rp_note_t soundtrack_notes[] = {
+    MUSIC_NOTE(440, 110), MUSIC_NOTE(0, 110),   MUSIC_NOTE(659, 110), MUSIC_NOTE(880, 110),
+    MUSIC_NOTE(784, 110), MUSIC_NOTE(659, 110), MUSIC_NOTE(587, 110), MUSIC_NOTE(0, 110),
+    MUSIC_NOTE(523, 87),  MUSIC_NOTE(659, 87),  MUSIC_NOTE(784, 87),  MUSIC_NOTE(659, 87),
+    MUSIC_NOTE(587, 87),  MUSIC_NOTE(523, 87),  MUSIC_NOTE(440, 87),  MUSIC_NOTE(0, 87),
+    MUSIC_NOTE(440, 98),  MUSIC_NOTE(523, 98),  MUSIC_NOTE(659, 98),  MUSIC_NOTE(784, 98),
+    MUSIC_NOTE(880, 98),  MUSIC_NOTE(784, 98),  MUSIC_NOTE(659, 98),  MUSIC_NOTE(0, 98),
+    MUSIC_NOTE(587, 82),  MUSIC_NOTE(659, 82),  MUSIC_NOTE(784, 82),  MUSIC_NOTE(880, 82),
+    MUSIC_NOTE(784, 82),  MUSIC_NOTE(659, 82),  MUSIC_NOTE(523, 82),  MUSIC_NOTE(0, 82)
+};
+static const rp_pattern_t soundtrack_patterns[] = {
+    { soundtrack_notes, (uint16_t)(sizeof(soundtrack_notes) / sizeof(soundtrack_notes[0])) }
+};
+static const uint8_t soundtrack_order[] = { 0 };
+static const rp_song_t soundtrack = {
+    soundtrack_patterns,
+    (uint16_t)(sizeof(soundtrack_patterns) / sizeof(soundtrack_patterns[0])),
+    soundtrack_order,
+    (uint16_t)(sizeof(soundtrack_order) / sizeof(soundtrack_order[0])),
+    132,
+    1
+};
+#undef MUSIC_NOTE
+
 static int scale_coord(int value)
 {
     return (value * GAME_SCALE_NUM) / GAME_SCALE_DEN;
@@ -124,6 +150,7 @@ void plat_init(void)
     cached_pixels = INVALID_ADDRESS;
     riscplay_audio_init();
     riscplay_audio_all_off();
+    riscplay_audio_play_song(&soundtrack);
     set_backgound(framebuffers[0], 0x0Du);
     set_backgound(framebuffers[1], 0x0Du);
     ppu_finished_all_operations();
@@ -217,7 +244,7 @@ void plat_sound(int freq_hz, int ms)
     if (freq_hz <= 0 || ms <= 0) return;
     if (freq_hz > 20000) freq_hz = 20000;
     if (ms > 65535) ms = 65535;
-    riscplay_audio_sfx_tone((uint16_t)freq_hz, (uint16_t)ms, 10);
+    riscplay_audio_sfx_tone((uint16_t)freq_hz, (uint16_t)ms, SFX_VOLUME);
 }
 
 void plat_wait_frame(void)
