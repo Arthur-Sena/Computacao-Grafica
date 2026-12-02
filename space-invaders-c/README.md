@@ -21,4 +21,6 @@ O teste usa entradas automatizadas para confirmar que a partida começa, os inim
 
 O backend usa sprites nativos da PPU para inimigos, nave, tiros, explosões, escudos e dígitos. As imagens são ampliadas em 1,5× para preencher uma área 4:3 de 240×180 no centro da tela 320×180, mantendo o desenho pixelado. O fundo usa o índice preto da paleta Riscplay e a lógica segue a 160×120, como no HTML.
 
+Ao iniciar, o jogo toca uma trilha chiptune original em loop. Ela usa o canal de pulso 1 e o canal triangular; os efeitos sonoros continuam no canal de pulso 2.
+
 O backend Riscplay requer os 51 PNGs importados para que o Studio gere `generated_assets.h`. O teste PC não precisa desses assets.
